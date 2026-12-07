@@ -1,0 +1,50 @@
+name: hako
+
+# OCI — stack (website + admin) SEM build local.
+# Imagens fixadas por digest via release.env (IMAGE_WEBSITE / IMAGE_ADMIN).
+# Acesso público canônico via nginx-proxy:
+#   https://hakointeriores.com.br/        -> hako-website:80
+#   https://hakointeriores.com.br/dashboard -> hako-admin:8080 (PathBase=/dashboard)
+#
+# O admin não tem segredos nem volume persistente (não precisa de .env).
+
+services:
+  hako-website:
+    image: ${IMAGE_WEBSITE:?digest obrigatorio}
+    container_name: hako-website
+    ports:
+      - "3005:80"
+    networks:
+      - hako-net
+      - www_projetos-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- -T 5 http://127.0.0.1/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  hako-admin:
+    image: ${IMAGE_ADMIN:?digest obrigatorio}
+    container_name: hako-admin
+    environment:
+      PathBase: /dashboard
+      SiteUrl: /
+    expose:
+      - "8080"
+    networks:
+      - www_projetos-net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+networks:
+  hako-net:
+    driver: bridge
+  www_projetos-net:
+    external: true

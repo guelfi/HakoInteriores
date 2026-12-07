@@ -1,0 +1,64 @@
+name: Deploy OCI v2 (GHCR + ARM64 + Trivy)
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      confirmation_value:
+        description: 'Digite YES para confirmar o deploy na OCI (ignorado em dry_run)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Apenas build ARM64 + Trivy sem publicar nem acessar a OCI'
+        type: boolean
+        required: false
+        default: true
+      rollback_only:
+        description: 'Executar apenas rollback para o digest anterior na OCI'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deploy:
+    uses: guelfi/oci-workflows/.github/workflows/deploy-compose.yml@b333bb1c677322dfd4e28f28015090d03c873794 # v1
+    with:
+      project_name: hako
+      platform: linux/arm64
+      require_confirmation: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == false && inputs.rollback_only == false }}
+      confirmation_value: ${{ inputs.confirmation_value || '' }}
+      dry_run: ${{ github.event_name == 'pull_request' || inputs.dry_run }}
+      rollback_only: ${{ github.event_name == 'workflow_dispatch' && inputs.rollback_only || false }}
+      trivy_severity: 'HIGH,CRITICAL'
+      trivy_ignore_unfixed: false
+      environment_name: production
+      smoke_urls_json: '["https://www.hakointeriores.com.br","https://hakointeriores.com.br"]'
+      services_json: >-
+        [
+          {
+            "env_var": "IMAGE_WEBSITE",
+            "image": "ghcr.io/guelfi/hako-website",
+            "context": ".",
+            "dockerfile": "Dockerfile",
+            "target": "",
+            "build_args": []
+          },
+          {
+            "env_var": "IMAGE_ADMIN",
+            "image": "ghcr.io/guelfi/hako-admin",
+            "context": "backend/Hako.Admin",
+            "dockerfile": "backend/Hako.Admin/Dockerfile",
+            "target": "",
+            "build_args": []
+          }
+        ]
+    secrets:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_HOST_KEY: ${{ secrets.SSH_HOST_KEY }}
