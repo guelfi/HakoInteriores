@@ -1,13 +1,8 @@
 name: oci-deploy-admin
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'backend/**'
-      - 'deploy/**'
-      - '.github/workflows/oci-deploy-admin.yml'
+  # Gatilho automatico desativado na Onda 5.2 (migrado para deploy-oci-v2.yml).
+  # Mantido apenas como fallback manual.
   workflow_dispatch:
 
 jobs:
