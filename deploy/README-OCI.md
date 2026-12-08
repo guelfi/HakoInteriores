@@ -3,7 +3,7 @@
 Deploy do app Blazor Server `backend/Hako.Admin` em produção, respondendo em
 `https://www.hakointeriores.com.br/dashboard`.
 
-## Arquitetura aplicada (servidor 129.153.86.168)
+## Arquitetura aplicada (servidor <SSH_HOST>)
 
 ```
 Internet → Cloudflare → nginx-proxy (container, portas 80/443)
@@ -46,9 +46,9 @@ Pontos importantes do servidor:
 # 1. Sync do código
 rsync -avz --delete --exclude "bin/" --exclude "obj/" \
   --rsync-path="sudo rsync" \
-  ./backend/ ubuntu@129.153.86.168:/var/www/Hako/backend/
+  ./backend/ ubuntu@<SSH_HOST>:/var/www/Hako/backend/
 rsync -avz --delete --rsync-path="sudo rsync" \
-  ./deploy/ ubuntu@129.153.86.168:/var/www/Hako/deploy/
+  ./deploy/ ubuntu@<SSH_HOST>:/var/www/Hako/deploy/
 
 # 2. Build e run (no servidor)
 sudo docker build -t hako-admin /var/www/Hako/backend/Hako.Admin
@@ -77,8 +77,8 @@ Push na `main` tocando `backend/**` dispara o workflow
 ```bash
 rsync -avz --delete --exclude "bin/" --exclude "obj/" \
   --rsync-path="sudo rsync" \
-  ./backend/ ubuntu@129.153.86.168:/var/www/Hako/backend/
-ssh ubuntu@129.153.86.168 '
+  ./backend/ ubuntu@<SSH_HOST>:/var/www/Hako/backend/
+ssh ubuntu@<SSH_HOST> '
   sudo docker build -t hako-admin /var/www/Hako/backend/Hako.Admin &&
   sudo docker rm -f hako-admin &&
   sudo docker run -d --name hako-admin --restart unless-stopped \
