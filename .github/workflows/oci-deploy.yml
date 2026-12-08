@@ -1,9 +1,8 @@
 name: oci-deploy
 
 on:
-  push:
-    branches:
-      - main
+  # Gatilho automatico desativado na Onda 5.2 (migrado para deploy-oci-v2.yml).
+  # Mantido apenas como fallback manual.
   workflow_dispatch:
 
 jobs:
