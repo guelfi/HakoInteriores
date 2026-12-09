@@ -1,6 +1,8 @@
 name: Deploy OCI v2 (GHCR + ARM64 + Trivy)
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
