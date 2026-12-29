@@ -12,8 +12,8 @@ services:
   hako-website:
     image: ${IMAGE_WEBSITE:?digest obrigatorio}
     container_name: hako-website
-    ports:
-      - "3005:80"
+    expose:
+      - "80"
     networks:
       - hako-net
       - www_projetos-net
